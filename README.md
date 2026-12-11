@@ -1,8 +1,9 @@
 # Thiết kế Dual-Stack IPv4/IPv6 VPC trên AWS Learner Lab
 
 - **Môn học:** Cloud Computing (Đợt 2 – HK1 2026–2027)
+- **Mã môn học:** `261CLCO332779_04`
 - **Giảng viên hướng dẫn (GVHD):** Huỳnh Xuân Phụng
-- **Sinh viên thực hiện:** `24110270`
+- **Sinh viên thực hiện:** Đoàn Thanh Liêm (`24110270`)
 - **AWS Account ID:** `0373-3194-4818`
 - **Region:** `us-east-1` (N. Virginia)
 
