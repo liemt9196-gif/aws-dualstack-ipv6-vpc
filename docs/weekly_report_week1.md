@@ -34,7 +34,9 @@ aws-dualstack-ipv6-vpc/
 └── evidence/
     ├── week1/
     │   ├── vpc-resource-map.jpg
-    │   └── eigw-created.png
+    │   ├── subnets-dualstack.png
+    │   ├── eigw-created.png
+    │   └── iam-labrole.jpg
     ├── week2/                          (tuần 2)
     ├── week3/                          (tuần 3)
     └── week4/                          (tuần 4)
@@ -54,9 +56,11 @@ aws-dualstack-ipv6-vpc/
 - Khởi tạo GitHub và cấu trúc thư mục: [Repo GitHub](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc)
 - Nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6 và dịch vụ chưa hỗ trợ IPv6: [week1_services_and_ipv6_comparison.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/week1_services_and_ipv6_comparison.md)
 - Thiết kế kiến trúc hệ thống và sơ đồ: [Sơ đồ kiến trúc (architecture.png)](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/diagrams/architecture.png)
-- Tạo DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables và gắn tag Project/Owner trên AWS Learner Lab (`us-east-1`, Account `0373-3194-4818`):
+- Tạo DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables, kiểm tra `LabRole` và gắn tag Project/Owner trên AWS Learner Lab (`us-east-1`, Account `0373-3194-4818`):
   [Ảnh 1: VPC Resource Map](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/vpc-resource-map.jpg),
-  [Ảnh 2: Egress-Only IGW & Tags](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png)
+  [Ảnh 2: 4 Dual-Stack Subnets](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/subnets-dualstack.png),
+  [Ảnh 3: Egress-Only IGW](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png),
+  [Ảnh 4: IAM LabRole](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/iam-labrole.jpg)
 
 ### 2.2. Lịch sử commit GitHub
 - Link lịch sử commit: [Lịch sử commit](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commits/main)
@@ -68,7 +72,7 @@ aws-dualstack-ipv6-vpc/
 | 05/12 | Đối chiếu đề bài, ràng buộc AWS Learner Lab (us-east-1, LabRole, giới hạn EC2/EBS) và lập kế hoạch 4 tuần. | Đã xong | 1,0 | [README.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/README.md) |
 | 08/12 | Nghiên cứu IPv6 trên VPC, Egress-Only IGW, Dual-Stack ALB, Route 53 (AAAA) và các dịch vụ chưa hỗ trợ IPv6. | Đã xong | 2,0 | [Tài liệu IPv4/IPv6](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/week1_services_and_ipv6_comparison.md) |
 | 10/12 | Thiết kế quy hoạch dải IP (10.0.0.0/16 & /56 IPv6) và vẽ sơ đồ kiến trúc v1. | Đã xong | 1,5 | [architecture.png](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/diagrams/architecture.png) |
-| 11/12 | Tạo DualStack-VPC (`vpc-02fa60c2df4cb1edb`), 4 Subnets (`/24` & `/64`), DualStack-IGW, DualStack-EIGW, Public-RT, Private-RT và gắn tag Project/Owner. | Đã xong | 3,0 | [Ảnh 1](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/vpc-resource-map.jpg), [Ảnh 2](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png) |
+| 11/12 | Tạo DualStack-VPC (`vpc-02fa60c2df4cb1edb`), 4 Subnets (`/24` & `/64`), DualStack-IGW, DualStack-EIGW, Public-RT, Private-RT, kiểm tra `LabRole` và gắn tag Project/Owner. | Đã xong | 3,0 | [Ảnh 1](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/vpc-resource-map.jpg), [Ảnh 2](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/subnets-dualstack.png), [Ảnh 3](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png), [Ảnh 4](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/iam-labrole.jpg) |
 | 11/12 | Khởi tạo repo GitHub, tổ chức thư mục và đẩy toàn bộ tài liệu, sơ đồ, minh chứng Tuần 1. | Đã xong | 1,0 | [Lịch sử commit](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commits/main) |
 
 **Tổng thời lượng: 8,5 giờ.**

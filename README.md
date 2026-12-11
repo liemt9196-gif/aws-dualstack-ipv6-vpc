@@ -39,7 +39,9 @@ aws-dualstack-ipv6-vpc/
 └── evidence/
     ├── week1/
     │   ├── vpc-resource-map.jpg
-    │   └── eigw-created.png
+    │   ├── subnets-dualstack.png
+    │   ├── eigw-created.png
+    │   └── iam-labrole.jpg
     ├── week2/                          (tuần 2 - EC2, ALB, Route 53 AAAA)
     ├── week3/                          (tuần 3 - CloudWatch, IaC stack)
     └── week4/                          (tuần 4 - Final tests, Cost report)
