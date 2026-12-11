@@ -6,15 +6,45 @@
 
 | Họ và tên | MSSV | Vai trò |
 |---|---|---|
-| *(Điền họ tên)* | 24110270 | Thiết kế kiến trúc mạng Dual-Stack, triển khai tài nguyên nền tảng trên AWS Learner Lab, GitHub và tài liệu |
+| *(Điền họ tên)* | 24110270 | Thiết kế kiến trúc mạng Dual-Stack, vẽ sơ đồ, triển khai tài nguyên nền tảng trên AWS Learner Lab, GitHub và viết báo cáo |
 
 ## 1. LINK GITHUB CỦA NHÓM
 Repository: https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc
 
-- `diagrams/`: Lưu sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC (`architecture.svg`, `architecture.png`).
-- `docs/`: Lưu tài liệu nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6 và báo cáo tiến độ hằng tuần.
-- `iac/`: Lưu các tệp cấu hình IaC (CloudFormation) ở Tuần 3.
-- `evidence/`: Lưu ảnh chụp màn hình AWS Console/CLI làm minh chứng theo từng tuần.
+```text
+aws-dualstack-ipv6-vpc/
+├── README.md
+├── diagrams/
+│   ├── architecture.svg
+│   └── architecture.png
+├── docs/
+│   ├── week1_services_and_ipv6_comparison.md
+│   ├── weekly_report_week1.md
+│   ├── weekly_report_week2.md          (tuần 2)
+│   ├── weekly_report_week3.md          (tuần 3)
+│   ├── weekly_report_week4.md          (tuần 4)
+│   └── final_report.md                 (tuần 4)
+├── iac/
+│   ├── .gitkeep
+│   └── dualstack-vpc.yaml              (tuần 3)
+├── scripts/
+│   └── ipv6_connectivity_tests.sh      (tuần 2-4)
+└── evidence/
+    ├── week1/
+    │   ├── vpc-resource-map.jpg
+    │   └── eigw-created.png
+    ├── week2/                          (tuần 2)
+    ├── week3/                          (tuần 3)
+    └── week4/                          (tuần 4)
+```
+
+| Thư mục | Mục đích |
+|---|---|
+| `diagrams/` | Lưu sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC. |
+| `docs/` | Lưu tài liệu nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6, báo cáo tiến độ tuần và báo cáo cuối kỳ. |
+| `iac/` | Lưu tệp cấu hình Infrastructure as Code (CloudFormation) ở Tuần 3. |
+| `scripts/` | Lưu script kiểm thử kết nối IPv4/IPv6 (`curl -6`, `dig AAAA`, `ping6`). |
+| `evidence/` | Lưu ảnh chụp màn hình AWS Console/CLI làm minh chứng theo từng tuần. |
 
 ## 2. MINH CHỨNG CÔNG VIỆC TUẦN 1
 - Khởi tạo GitHub và cấu trúc thư mục: [Repo GitHub](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc)
@@ -49,9 +79,8 @@ Repository: https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc
 | **Tổng** | **8,5** |
 
 ## 5. KHAI BÁO SỬ DỤNG TRÍ TUỆ NHÂN TẠO
-- **Công cụ và mô hình sử dụng:** Antigravity (Gemini 4 Hydrogen).
+- **Công cụ và mô hình sử dụng:** Antigravity (Gemini 4).
 - **Phạm vi sử dụng AI:**
   1. Hỗ trợ tra cứu, tổng hợp bảng so sánh IPv4/IPv6 trên AWS và danh sách dịch vụ chưa hỗ trợ IPv6.
-  2. Hỗ trợ tạo sơ đồ kiến trúc SVG/PNG (`diagrams/architecture.svg`) và trình bày báo cáo Tuần 1.
-  3. Hỗ trợ rà soát thông số cấu hình khi thao tác trên AWS Console.
-- **Phần việc và trách nhiệm của sinh viên:** Trực tiếp triển khai toàn bộ DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables và gắn tag trên AWS Learner Lab (`us-east-1`), chụp ảnh minh chứng và nắm vững từng cấu hình để giải trình khi vấn đáp.
+  2. Hỗ trợ rà soát thông số cấu hình khi thao tác trên AWS Console.
+- **Phần việc và trách nhiệm của sinh viên:** Thiết kế kiến trúc, vẽ sơ đồ, viết báo cáo tiến độ và trực tiếp triển khai toàn bộ DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables và gắn tag trên AWS Learner Lab (`us-east-1`), chụp ảnh minh chứng và nắm vững từng cấu hình để giải trình khi vấn đáp.
