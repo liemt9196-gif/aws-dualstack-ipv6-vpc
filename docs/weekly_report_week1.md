@@ -1,35 +1,57 @@
-# Báo cáo Tuần 1 (04/12/2026 – 11/12/2026)
+# BÁO CÁO TIẾN ĐỘ TUẦN 1
 
 - **Đề tài:** Designing a Dual-Stack IPv4/IPv6 VPC (Group: Networking & Compute)
-- **Sinh viên thực hiện:** `24110270` (Trưởng nhóm)
-- **Tổng thời gian làm việc Tuần 1:** 8.5 giờ
+- **Môn học:** Cloud Computing, Đợt 2, HK1 2026-2027
+- **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng
 
-## 1. Công việc đã hoàn thành trong Tuần 1
-1. **Nghiên cứu dịch vụ và lý thuyết IPv6 trên AWS (2.5 giờ):**
-   - Tìm hiểu cách cấp phát dải IPv6 `/56` cho VPC và chia `/64` cho từng subnet.
-   - Phân biệt cơ chế **Internet Gateway (IGW)** và **Egress-Only Internet Gateway (EIGW)** cho Private Subnet.
-   - Tìm hiểu Dual-Stack ALB, bản ghi `AAAA` trong Route 53 Private Hosted Zone, và tổng hợp bảng so sánh IPv4/IPv6 cùng các dịch vụ AWS chưa hỗ trợ đầy đủ IPv6 (`docs/week1_services_and_ipv6_comparison.md`).
-2. **Thiết kế kiến trúc & Vẽ sơ đồ (2.0 giờ):**
-   - Quy hoạch dải mạng Dual-Stack qua 2 Availability Zones (`us-east-1a`, `us-east-1b`) gồm 2 Public Subnets và 2 Private Subnets.
-   - Hoàn thiện sơ đồ kiến trúc hệ thống (`diagrams/architecture.png`).
-3. **Triển khai nền tảng trên AWS Learner Lab – Region `us-east-1` (Account `0373-3194-4818`) (3.0 giờ):**
-   - Kiểm tra sẵn sàng `LabRole` / `LabInstanceProfile` (không tạo IAM user/role mới).
-   - Tạo `DualStack-VPC` (`vpc-02fa60c2df4cb1edb`) với IPv4 `10.0.0.0/16` và Amazon-provided IPv6 `2600:1f18:7516:ec00::/56`; bật *DNS hostnames* và *DNS resolution*.
-   - Tạo 4 Subnets:
-     - `Public-Subnet-1a` (`us-east-1a`): `10.0.1.0/24` | `2600:1f18:7516:ec00::/64`
-     - `Public-Subnet-2b` (`us-east-1b`): `10.0.2.0/24` | `2600:1f18:7516:ec01::/64`
-     - `Private-Subnet-1a` (`us-east-1a`): `10.0.11.0/24` | `2600:1f18:7516:ec02::/64`
-     - `Private-Subnet-2b` (`us-east-1b`): `10.0.12.0/24` | `2600:1f18:7516:ec03::/64`
-   - Tạo và gắn `DualStack-IGW` và `DualStack-EIGW` (`eigw-0bc238a10c2ff0ad2`) vào VPC.
-   - Cấu hình `Public-RT` (`0.0.0.0/0` & `::/0` → IGW) và `Private-RT` (`::/0` → EIGW).
-   - Gắn đầy đủ tag `Project=DualStack-IPv6-VPC` và `Owner=24110270` cho toàn bộ tài nguyên; lưu ảnh minh chứng `Resource map` và `EIGW`.
-4. **Khởi tạo Git & Lưu trữ minh chứng (1.0 giờ):**
-   - Khởi tạo repository GitHub (`aws-dualstack-ipv6-vpc`) chứa sơ đồ, tài liệu nghiên cứu và ảnh chụp minh chứng Tuần 1.
+| Họ và tên | MSSV | Vai trò |
+|---|---|---|
+| *(Điền họ tên)* | 24110270 | Thiết kế kiến trúc mạng Dual-Stack, triển khai tài nguyên nền tảng trên AWS Learner Lab, GitHub và tài liệu |
 
-## 2. Phần có sử dụng AI hỗ trợ
-- Sử dụng AI hỗ trợ tạo file sơ đồ kiến trúc SVG/PNG (`diagrams/architecture.svg`), hệ thống hóa bảng so sánh IPv4/IPv6 (`docs/week1_services_and_ipv6_comparison.md`) và rà soát các bước cấu hình VPC trên AWS Console. Toàn bộ tài nguyên VPC, Subnets, IGW, EIGW và Route Tables đều được tự tay triển khai và kiểm tra trực tiếp trên AWS Academy Learner Lab.
+## 1. LINK GITHUB CỦA NHÓM
+Repository: https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc
 
-## 3. Kế hoạch Tuần 2 (12/12/2026 – 18/12/2026)
-- Cấu hình Security Groups hỗ trợ cả IPv4 (`0.0.0.0/0`) và IPv6 (`::/0`).
-- Triển khai EC2 (`t3.micro`, gắn `LabInstanceProfile`) có địa chỉ IPv6 và kiểm thử outbound IPv6 qua EIGW.
-- Triển khai Dual-Stack ALB, Route 53 Private Hosted Zone (bản ghi `AAAA` & `A`) và thực hiện các bài kiểm thử kết nối IPv6.
+- `diagrams/`: Lưu sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC (`architecture.svg`, `architecture.png`).
+- `docs/`: Lưu tài liệu nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6 và báo cáo tiến độ hằng tuần.
+- `iac/`: Lưu các tệp cấu hình IaC (CloudFormation) ở Tuần 3.
+- `evidence/`: Lưu ảnh chụp màn hình AWS Console/CLI làm minh chứng theo từng tuần.
+
+## 2. MINH CHỨNG CÔNG VIỆC TUẦN 1
+- Khởi tạo GitHub và cấu trúc thư mục: [Repo GitHub](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc)
+- Nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6 và dịch vụ chưa hỗ trợ IPv6: [week1_services_and_ipv6_comparison.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/week1_services_and_ipv6_comparison.md)
+- Thiết kế kiến trúc và xuất sơ đồ PNG: [architecture.png](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/diagrams/architecture.png)
+- Tạo DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables và gắn tag Project/Owner trên AWS Learner Lab (`us-east-1`, Account `0373-3194-4818`):
+  [Ảnh 1: VPC Resource Map](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/vpc-resource-map.jpg),
+  [Ảnh 2: Egress-Only IGW & Tags](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png)
+- Lịch sử commit GitHub: [Commits](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commits/main)
+
+## 3. BÁO CÁO TIẾN ĐỘ TUẦN 1
+
+| Mốc thời gian | Công việc / dịch vụ AWS | Hoàn thành | Giờ ước tính | Minh chứng |
+|---|---|---|---|---|
+| 05/12 | Đối chiếu đề bài, ràng buộc AWS Learner Lab (us-east-1, LabRole) và lập kế hoạch 4 tuần. | Đã xong | 1,0 | [README.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/README.md) |
+| 08/12 | Nghiên cứu IPv6 trên VPC, Egress-Only IGW, Dual-Stack ALB, Route 53 (AAAA) và dịch vụ chưa hỗ trợ IPv6. | Đã xong | 2,0 | [Tài liệu IPv4/IPv6](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/week1_services_and_ipv6_comparison.md) |
+| 10/12 | Thiết kế quy hoạch dải IP (10.0.0.0/16 & /56 IPv6) và vẽ sơ đồ kiến trúc v1. | Đã xong | 1,5 | [architecture.png](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/diagrams/architecture.png) |
+| 11/12 | Tạo DualStack-VPC (`vpc-02fa60c2df4cb1edb`), 4 Subnets, IGW, EIGW, Route Tables và gắn tag Project/Owner. | Đã xong | 3,0 | [Ảnh 1](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/vpc-resource-map.jpg), [Ảnh 2](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/evidence/week1/eigw-created.png) |
+| 11/12 | Khởi tạo repo GitHub, tổ chức thư mục và đẩy tài liệu, sơ đồ, minh chứng Tuần 1. | Đã xong | 1,0 | [Commits](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commits/main) |
+
+**Tổng thời lượng: 8,5 giờ.**
+
+## 4. KẾ HOẠCH DỰ KIẾN TUẦN 2 (12/12 – 18/12/2026)
+
+| Công việc dự kiến | Số giờ dự kiến |
+|---|---|
+| Cấu hình Security Groups cho ALB và EC2 hỗ trợ cả IPv4 (0.0.0.0/0) và IPv6 (::/0). | 1,5 |
+| Triển khai EC2 (`t3.micro`, `LabInstanceProfile`) có IPv6 trong Private Subnets và test outbound IPv6 qua EIGW. | 2,5 |
+| Triển khai Target Group và Dual-Stack ALB trên 2 Public Subnets. | 2,0 |
+| Tạo Route 53 Private Hosted Zone gắn VPC, thêm bản ghi AAAA & A và test phân giải nội bộ. | 1,5 |
+| Lưu minh chứng kết nối IPv6, dọn dẹp tài nguyên, commit GitHub và nộp BC Tuần 2. | 1,0 |
+| **Tổng** | **8,5** |
+
+## 5. KHAI BÁO SỬ DỤNG TRÍ TUỆ NHÂN TẠO
+- **Công cụ và mô hình sử dụng:** Antigravity (Gemini 4 Hydrogen).
+- **Phạm vi sử dụng AI:**
+  1. Hỗ trợ tra cứu, tổng hợp bảng so sánh IPv4/IPv6 trên AWS và danh sách dịch vụ chưa hỗ trợ IPv6.
+  2. Hỗ trợ tạo sơ đồ kiến trúc SVG/PNG (`diagrams/architecture.svg`) và trình bày báo cáo Tuần 1.
+  3. Hỗ trợ rà soát thông số cấu hình khi thao tác trên AWS Console.
+- **Phần việc và trách nhiệm của sinh viên:** Trực tiếp triển khai toàn bộ DualStack-VPC, 4 Subnets, IGW, EIGW, Route Tables và gắn tag trên AWS Learner Lab (`us-east-1`), chụp ảnh minh chứng và nắm vững từng cấu hình để giải trình khi vấn đáp.
