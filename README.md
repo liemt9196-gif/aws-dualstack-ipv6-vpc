@@ -1,61 +1,62 @@
-# Designing a Dual-Stack IPv4/IPv6 VPC (AWS Learner Lab)
+# Thiết kế Dual-Stack IPv4/IPv6 VPC trên AWS Learner Lab
 
-- **Course:** Cloud Computing (Đợt 2 – HK1 2026–2027)
-- **Instructor (GVHD):** Huỳnh Xuân Phụng
-- **Student / Owner:** `24110270`
+- **Môn học:** Cloud Computing (Đợt 2 – HK1 2026–2027)
+- **Giảng viên hướng dẫn (GVHD):** Huỳnh Xuân Phụng
+- **Sinh viên thực hiện:** `24110270`
 - **AWS Account ID:** `0373-3194-4818`
 - **Region:** `us-east-1` (N. Virginia)
 
-## Project Overview (Phase 1)
-Architecture design, AWS Learner Lab implementation, IPv6 connectivity tests, IaC templates, and weekly progress reports for building a **Dual-Stack IPv4/IPv6 VPC** on AWS:
-- **Dual-Stack VPC** (`10.0.0.0/16` + `2600:1f18:7516:ec00::/56`) across 2 Availability Zones (`us-east-1a`, `us-east-1b`)
-- **2 Public Subnets** + **2 Private Subnets** (`/24` IPv4 + `/64` IPv6)
-- **Internet Gateway (IGW)** for bidirectional IPv4/IPv6 in Public Subnets
-- **Egress-Only Internet Gateway (EIGW)** for outbound-only IPv6 in Private Subnets
-- **Dual-Stack Application Load Balancer (ALB)** & **EC2 instances** (`t3.micro`, `LabInstanceProfile`)
-- **Route 53 Private Hosted Zone** with `AAAA` (IPv6) and `A` (IPv4) records
+## Tổng quan đồ án (Phase 1)
+Kho lưu trữ này chứa bản thiết kế kiến trúc, cấu hình triển khai trên AWS Learner Lab, kịch bản kiểm thử kết nối IPv6, tệp IaC và báo cáo tiến độ 4 tuần cho đề tài **Designing a Dual-Stack IPv4/IPv6 VPC**:
+- **Dual-Stack VPC** (`10.0.0.0/16` và `2600:1f18:7516:ec00::/56`) trải qua 2 Availability Zones (`us-east-1a`, `us-east-1b`)
+- **2 Public Subnets** và **2 Private Subnets** (`/24` IPv4 và `/64` IPv6)
+- **Internet Gateway (IGW)** phục vụ lưu lượng hai chiều IPv4/IPv6 cho Public Subnets
+- **Egress-Only Internet Gateway (EIGW)** phục vụ lưu lượng đi ra (outbound-only) IPv6 cho Private Subnets
+- **Dual-Stack Application Load Balancer (ALB)** và **EC2 instances** (`t3.micro`, `LabInstanceProfile`)
+- **Route 53 Private Hosted Zone** với bản ghi `AAAA` (IPv6) và `A` (IPv4)
 
-## Full Project Structure (4 Weeks)
+## Cấu trúc thư mục toàn bộ đồ án (4 tuần)
 ```text
 aws-dualstack-ipv6-vpc/
 ├── README.md
 ├── diagrams/
-│   ├── architecture.svg
+│   ├── architecture.drawio
 │   └── architecture.png
 ├── docs/
 │   ├── week1_services_and_ipv6_comparison.md
 │   ├── weekly_report_week1.md
-│   ├── weekly_report_week2.md          (planned)
-│   ├── weekly_report_week3.md          (planned)
-│   ├── weekly_report_week4.md          (planned)
-│   └── final_report.md                 (planned)
+│   ├── weekly_report_week2.md          (tuần 2)
+│   ├── weekly_report_week3.md          (tuần 3)
+│   ├── weekly_report_week4.md          (tuần 4)
+│   └── final_report.md                 (tuần 4)
 ├── iac/
 │   ├── .gitkeep
-│   └── dualstack-vpc.yaml              (planned - Week 3 CloudFormation)
+│   └── dualstack-vpc.yaml              (tuần 3 - CloudFormation)
 ├── scripts/
-│   └── ipv6_connectivity_tests.sh      (planned - Week 2/4 test scripts)
+│   ├── .gitkeep
+│   └── ipv6_connectivity_tests.sh      (tuần 2-4)
 └── evidence/
     ├── week1/
     │   ├── vpc-resource-map.jpg
     │   └── eigw-created.png
-    ├── week2/                          (planned - EC2, ALB, Route 53 AAAA)
-    ├── week3/                          (planned - CloudWatch, IaC stack)
-    └── week4/                          (planned - Final tests, Cost report)
+    ├── week2/                          (tuần 2 - EC2, ALB, Route 53 AAAA)
+    ├── week3/                          (tuần 3 - CloudWatch, IaC stack)
+    └── week4/                          (tuần 4 - Final tests, Cost report)
 ```
 
 | Thư mục | Mục đích |
 |---|---|
-| `diagrams/` | Sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC. |
+| `diagrams/` | Sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC (file Draw.io và ảnh PNG). |
 | `docs/` | Tài liệu nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6, báo cáo tuần và báo cáo cuối kỳ. |
 | `iac/` | Tệp cấu hình Infrastructure as Code (CloudFormation template). |
 | `scripts/` | Script kiểm thử kết nối IPv4/IPv6 (`curl -6`, `dig AAAA`, `ping6`). |
 | `evidence/` | Ảnh chụp màn hình AWS Console/CLI (Account ID, Region, thời gian) theo từng tuần. |
 
-## AWS Learner Lab Constraints
-- Regions: `us-east-1` / `us-west-2` only
-- IAM: Existing `LabRole` / `LabInstanceProfile` only (no new IAM users/roles)
-- EC2: `nano` to `large` (`t3.micro`), EBS ≤ 100 GB (`gp2`/`gp3`)
-- Mandatory Tags: `Project=DualStack-IPv6-VPC`, `Owner=24110270`
+## Ràng buộc môi trường AWS Learner Lab
+- **Region:** Chỉ sử dụng `us-east-1` hoặc `us-west-2`.
+- **IAM:** Chỉ sử dụng `LabRole` / `LabInstanceProfile` có sẵn (không tạo IAM user/role mới).
+- **EC2 & EBS:** Chỉ dùng `nano` đến `large` (`t3.micro`), EBS tối đa 100 GB (`gp2`/`gp3`).
+- **Tag bắt buộc:** `Project=DualStack-IPv6-VPC`, `Owner=24110270`.
 
-## AI Usage Disclosure
-AI assistant was used for reference when looking up AWS IPv6 service support and reviewing AWS Console configuration parameters. All AWS resources were deployed and verified directly on AWS Academy Learner Lab.
+## Khai báo sử dụng AI
+Trợ lý AI được sử dụng để tham khảo tài liệu hỗ trợ IPv6 trên AWS và rà soát thông số cấu hình trên AWS Console. Toàn bộ tài nguyên AWS đều được triển khai và kiểm thử trực tiếp trên AWS Academy Learner Lab.
