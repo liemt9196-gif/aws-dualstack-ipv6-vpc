@@ -1,0 +1,10 @@
+# Private keys & secrets (never commit!)
+*.pem
+*.ppk
+*.key
+.env
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+~$*
