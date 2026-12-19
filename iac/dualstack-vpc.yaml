@@ -1,0 +1,613 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Dual-Stack IPv4/IPv6 VPC Architecture on AWS Learner Lab
+  (VPC, 4 Dual-Stack Subnets, IGW, EIGW, Security Groups, EC2 IPv6,
+  Dual-Stack ALB + IPv6 Target Group, Route 53 Private Hosted Zone AAAA/A,
+  VPC Flow Logs to S3, and CloudWatch Alarm).
+  Student: Doan Thanh Liem (24110270) | Region: us-east-1 / us-west-2.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: DualStack-IPv6-VPC
+    Description: Tag Project bat buoc theo quy dinh Learner Lab.
+  OwnerId:
+    Type: String
+    Default: '24110270'
+    Description: MSSV gan vao tag Owner cho toan bo tai nguyen.
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+    Description: Dai IPv4 CIDR cho DualStack-VPC.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues:
+      - t3.nano
+      - t3.micro
+      - t3.small
+      - t3.medium
+    Description: Kich co EC2 tuan thu gioi han Learner Lab (nano den large).
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Default: vockey
+    Description: Key pair co san tren AWS Learner Lab.
+  InstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+    Description: IAM Instance Profile co san tren AWS Learner Lab (khong tao IAM role moi).
+  AllowedSshCidr:
+    Type: String
+    Default: 171.250.163.203/32
+    Description: Dai IP duoc phep SSH vao Bastion-SG (thu hep /32 de tang bao mat).
+  PrivateDomainName:
+    Type: String
+    Default: dualstack.internal
+    Description: Ten mien cho Route 53 Private Hosted Zone.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Amazon Linux 2023 AMI moi nhat trong Region.
+
+Resources:
+  # =========================================================================
+  # 1. DUAL-STACK VPC & AMAZON-PROVIDED IPv6 /56 CIDR
+  # =========================================================================
+  DualStackVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: DualStack-VPC-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  VPCIPv6CidrBlock:
+    Type: AWS::EC2::VPCCidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+      AmazonProvidedIpv6CidrBlock: true
+
+  # =========================================================================
+  # 2. GATEWAYS (IGW CHO PUBLIC SUBNETS, EIGW CHO PRIVATE SUBNETS)
+  # =========================================================================
+  DualStackIGW:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: DualStack-IGW-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  VPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref DualStackVPC
+      InternetGatewayId: !Ref DualStackIGW
+
+  DualStackEIGW:
+    Type: AWS::EC2::EgressOnlyInternetGateway
+    DependsOn: VPCIPv6CidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+
+  # =========================================================================
+  # 3. 4 DUAL-STACK SUBNETS (/24 IPv4 VA /64 IPv6 QUA 2 AZ)
+  # =========================================================================
+  PublicSubnet1a:
+    Type: AWS::EC2::Subnet
+    DependsOn: VPCIPv6CidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.0.1.0/24
+      Ipv6CidrBlock: !Select [0, !Cidr [!Select [0, !GetAtt DualStackVPC.Ipv6CidrBlocks], 4, 64]]
+      MapPublicIpOnLaunch: true
+      AssignIpv6AddressOnCreation: true
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-1a-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  PublicSubnet2b:
+    Type: AWS::EC2::Subnet
+    DependsOn: VPCIPv6CidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.0.2.0/24
+      Ipv6CidrBlock: !Select [1, !Cidr [!Select [0, !GetAtt DualStackVPC.Ipv6CidrBlocks], 4, 64]]
+      MapPublicIpOnLaunch: true
+      AssignIpv6AddressOnCreation: true
+      Tags:
+        - Key: Name
+          Value: Public-Subnet-2b-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  PrivateSubnet1a:
+    Type: AWS::EC2::Subnet
+    DependsOn: VPCIPv6CidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.0.11.0/24
+      Ipv6CidrBlock: !Select [2, !Cidr [!Select [0, !GetAtt DualStackVPC.Ipv6CidrBlocks], 4, 64]]
+      MapPublicIpOnLaunch: false
+      AssignIpv6AddressOnCreation: true
+      Tags:
+        - Key: Name
+          Value: Private-Subnet-1a-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  PrivateSubnet2b:
+    Type: AWS::EC2::Subnet
+    DependsOn: VPCIPv6CidrBlock
+    Properties:
+      VpcId: !Ref DualStackVPC
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.0.12.0/24
+      Ipv6CidrBlock: !Select [3, !Cidr [!Select [0, !GetAtt DualStackVPC.Ipv6CidrBlocks], 4, 64]]
+      MapPublicIpOnLaunch: false
+      AssignIpv6AddressOnCreation: true
+      Tags:
+        - Key: Name
+          Value: Private-Subnet-2b-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  # =========================================================================
+  # 4. ROUTE TABLES (PUBLIC -> IGW IPv4/IPv6, PRIVATE -> EIGW IPv6 ONLY)
+  # =========================================================================
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref DualStackVPC
+      Tags:
+        - Key: Name
+          Value: Public-RT-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  PublicRouteIPv4:
+    Type: AWS::EC2::Route
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref DualStackIGW
+
+  PublicRouteIPv6:
+    Type: AWS::EC2::Route
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationIpv6CidrBlock: '::/0'
+      GatewayId: !Ref DualStackIGW
+
+  PublicSubnet1aRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet1a
+      RouteTableId: !Ref PublicRouteTable
+
+  PublicSubnet2bRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet2b
+      RouteTableId: !Ref PublicRouteTable
+
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref DualStackVPC
+      Tags:
+        - Key: Name
+          Value: Private-RT-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  PrivateRouteIPv6EIGW:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref PrivateRouteTable
+      DestinationIpv6CidrBlock: '::/0'
+      EgressOnlyInternetGatewayId: !Ref DualStackEIGW
+
+  PrivateSubnet1aRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateSubnet1a
+      RouteTableId: !Ref PrivateRouteTable
+
+  PrivateSubnet2bRouteAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateSubnet2b
+      RouteTableId: !Ref PrivateRouteTable
+
+  # =========================================================================
+  # 5. SECURITY GROUPS (DUAL-STACK IPv4/IPv6 + LEAST PRIVILEGE)
+  # =========================================================================
+  ALBSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP IPv4 and IPv6 to Dual-Stack ALB
+      VpcId: !Ref DualStackVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: HTTP IPv4
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIpv6: '::/0'
+          Description: HTTP IPv6
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: '-1'
+          CidrIpv6: '::/0'
+      Tags:
+        - Key: Name
+          Value: ALB-SG-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  BastionSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Restricted SSH access to Bastion test host
+      VpcId: !Ref DualStackVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref AllowedSshCidr
+          Description: Restricted SSH from student IP only
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: '-1'
+          CidrIpv6: '::/0'
+      Tags:
+        - Key: Name
+          Value: Bastion-SG-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  WebPrivateSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP from ALB and SSH/ICMPv6 from Bastion
+      VpcId: !Ref DualStackVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref ALBSecurityGroup
+          Description: HTTP from ALB
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          SourceSecurityGroupId: !Ref BastionSecurityGroup
+          Description: SSH from Bastion
+        - IpProtocol: '58'
+          FromPort: -1
+          ToPort: -1
+          SourceSecurityGroupId: !Ref BastionSecurityGroup
+          Description: ICMPv6 ping from Bastion
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: '-1'
+          CidrIpv6: '::/0'
+      Tags:
+        - Key: Name
+          Value: Web-Private-SG-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  # =========================================================================
+  # 6. PRIVATE EC2 WEB INSTANCES (DUAL-STACK + PRIMARY IPv6 + LAB PROFILE)
+  # =========================================================================
+  WebEC21a:
+    Type: AWS::EC2::Instance
+    DependsOn: PrivateRouteIPv6EIGW
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      IamInstanceProfile: !Ref InstanceProfileName
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref PrivateSubnet1a
+          GroupSet:
+            - !Ref WebPrivateSecurityGroup
+          Ipv6AddressCount: 1
+          EnablePrimaryIpv6: true
+          AssociatePublicIpAddress: false
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          cat << 'EOF' > /opt/web_app.py
+          import socket, urllib.request
+          from http.server import HTTPServer, BaseHTTPRequestHandler
+          def imds(path):
+              try:
+                  req = urllib.request.Request("http://169.254.169.254/latest/api/token", method="PUT", headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"})
+                  token = urllib.request.urlopen(req, timeout=2).read().decode()
+                  req2 = urllib.request.Request(f"http://169.254.169.254/latest/meta-data/{path}", headers={"X-aws-ec2-metadata-token": token})
+                  return urllib.request.urlopen(req2, timeout=2).read().decode()
+              except Exception:
+                  return "N/A"
+          class DualStackServer(HTTPServer):
+              address_family = socket.AF_INET6
+              def server_bind(self):
+                  self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                  super().server_bind()
+          class Handler(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  body = (f"Dual-Stack CFN Web ({imds('instance-id')}) | AZ: {imds('placement/availability-zone')} | IPv4: {imds('local-ipv4')} | IPv6: {imds('ipv6')}\n").encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type", "text/plain")
+                  self.send_header("Content-Length", str(len(body)))
+                  self.end_headers()
+                  self.wfile.write(body)
+          DualStackServer(("::", 80), Handler).serve_forever()
+          EOF
+          nohup /usr/bin/python3 /opt/web_app.py >/var/log/web_app.log 2>&1 &
+      Tags:
+        - Key: Name
+          Value: Web-EC2-1a-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  WebEC22b:
+    Type: AWS::EC2::Instance
+    DependsOn: PrivateRouteIPv6EIGW
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      IamInstanceProfile: !Ref InstanceProfileName
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref PrivateSubnet2b
+          GroupSet:
+            - !Ref WebPrivateSecurityGroup
+          Ipv6AddressCount: 1
+          EnablePrimaryIpv6: true
+          AssociatePublicIpAddress: false
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          cat << 'EOF' > /opt/web_app.py
+          import socket, urllib.request
+          from http.server import HTTPServer, BaseHTTPRequestHandler
+          def imds(path):
+              try:
+                  req = urllib.request.Request("http://169.254.169.254/latest/api/token", method="PUT", headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"})
+                  token = urllib.request.urlopen(req, timeout=2).read().decode()
+                  req2 = urllib.request.Request(f"http://169.254.169.254/latest/meta-data/{path}", headers={"X-aws-ec2-metadata-token": token})
+                  return urllib.request.urlopen(req2, timeout=2).read().decode()
+              except Exception:
+                  return "N/A"
+          class DualStackServer(HTTPServer):
+              address_family = socket.AF_INET6
+              def server_bind(self):
+                  self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                  super().server_bind()
+          class Handler(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  body = (f"Dual-Stack CFN Web ({imds('instance-id')}) | AZ: {imds('placement/availability-zone')} | IPv4: {imds('local-ipv4')} | IPv6: {imds('ipv6')}\n").encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type", "text/plain")
+                  self.send_header("Content-Length", str(len(body)))
+                  self.end_headers()
+                  self.wfile.write(body)
+          DualStackServer(("::", 80), Handler).serve_forever()
+          EOF
+          nohup /usr/bin/python3 /opt/web_app.py >/var/log/web_app.log 2>&1 &
+      Tags:
+        - Key: Name
+          Value: Web-EC2-2b-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  # =========================================================================
+  # 7. IPv6 TARGET GROUP & DUAL-STACK APPLICATION LOAD BALANCER (ALB)
+  # =========================================================================
+  DualStackWebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: DualStack-Web-TG-CFN
+      VpcId: !Ref DualStackVPC
+      Protocol: HTTP
+      Port: 80
+      TargetType: instance
+      IpAddressType: ipv6
+      HealthCheckProtocol: HTTP
+      HealthCheckPath: /
+      Targets:
+        - Id: !Ref WebEC21a
+          Port: 80
+        - Id: !Ref WebEC22b
+          Port: 80
+      Tags:
+        - Key: Name
+          Value: DualStack-Web-TG-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  DualStackALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      Name: DualStack-ALB-CFN
+      Type: application
+      Scheme: internet-facing
+      IpAddressType: dualstack
+      Subnets:
+        - !Ref PublicSubnet1a
+        - !Ref PublicSubnet2b
+      SecurityGroups:
+        - !Ref ALBSecurityGroup
+      Tags:
+        - Key: Name
+          Value: DualStack-ALB-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  ALBHttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref DualStackALB
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref DualStackWebTargetGroup
+
+  # =========================================================================
+  # 8. ROUTE 53 PRIVATE HOSTED ZONE & AAAA/A RECORDS
+  # =========================================================================
+  PrivateHostedZone:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: !Ref PrivateDomainName
+      VPCs:
+        - VPCId: !Ref DualStackVPC
+          VPCRegion: !Ref AWS::Region
+      HostedZoneTags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  AppRecordA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref PrivateHostedZone
+      Name: !Sub 'app.${PrivateDomainName}.'
+      Type: A
+      AliasTarget:
+        DNSName: !Sub 'dualstack.${DualStackALB.DNSName}'
+        HostedZoneId: !GetAtt DualStackALB.CanonicalHostedZoneID
+
+  AppRecordAAAA:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref PrivateHostedZone
+      Name: !Sub 'app.${PrivateDomainName}.'
+      Type: AAAA
+      AliasTarget:
+        DNSName: !Sub 'dualstack.${DualStackALB.DNSName}'
+        HostedZoneId: !GetAtt DualStackALB.CanonicalHostedZoneID
+
+  # =========================================================================
+  # 9. MONITORING: VPC FLOW LOGS (S3) & CLOUDWATCH ALARM
+  # =========================================================================
+  FlowLogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  VPCFlowLog:
+    Type: AWS::EC2::FlowLog
+    Properties:
+      ResourceId: !Ref DualStackVPC
+      ResourceType: VPC
+      TrafficType: ALL
+      MaxAggregationInterval: 60
+      LogDestinationType: s3
+      LogDestination: !GetAtt FlowLogsBucket.Arn
+      Tags:
+        - Key: Name
+          Value: DualStack-VPC-FlowLogs-CFN
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+
+  ALBUnHealthyHostAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: DualStack-ALB-UnHealthyHost-Alarm-CFN
+      AlarmDescription: Alert when any IPv6 backend EC2 target becomes unhealthy
+      Namespace: AWS/ApplicationELB
+      MetricName: UnHealthyHostCount
+      Dimensions:
+        - Name: LoadBalancer
+          Value: !GetAtt DualStackALB.LoadBalancerFullName
+        - Name: TargetGroup
+          Value: !GetAtt DualStackWebTargetGroup.TargetGroupFullName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+Outputs:
+  VpcId:
+    Description: Dual-Stack VPC ID
+    Value: !Ref DualStackVPC
+  VpcIpv6Cidr:
+    Description: Amazon-provided IPv6 /56 CIDR Block
+    Value: !Select [0, !GetAtt DualStackVPC.Ipv6CidrBlocks]
+  AlbDnsName:
+    Description: Dual-Stack ALB DNS Name (supports both A and AAAA)
+    Value: !GetAtt DualStackALB.DNSName
+  PrivateHostedZoneId:
+    Description: Route 53 Private Hosted Zone ID
+    Value: !Ref PrivateHostedZone
+  FlowLogsS3Bucket:
+    Description: S3 Bucket receiving VPC Flow Logs
+    Value: !Ref FlowLogsBucket
