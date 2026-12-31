@@ -8,13 +8,14 @@
 - **Region:** `us-east-1` (N. Virginia)
 
 ## Tổng quan đồ án (Phase 1)
-Kho lưu trữ này chứa bản thiết kế kiến trúc, cấu hình triển khai trên AWS Learner Lab, kịch bản kiểm thử kết nối IPv6, tệp IaC và báo cáo tiến độ 4 tuần cho đề tài **Designing a Dual-Stack IPv4/IPv6 VPC**:
+Kho lưu trữ này chứa bản thiết kế kiến trúc, cấu hình triển khai trên AWS Learner Lab, kịch bản kiểm thử kết nối IPv6, tệp IaC CloudFormation và báo cáo tiến độ 4 tuần cho đề tài **Designing a Dual-Stack IPv4/IPv6 VPC**:
 - **Dual-Stack VPC** (`10.0.0.0/16` và `2600:1f18:7516:ec00::/56`) trải qua 2 Availability Zones (`us-east-1a`, `us-east-1b`)
-- **2 Public Subnets** và **2 Private Subnets** (`/24` IPv4 và `/64` IPv6)
+- **2 Public Subnets** (`10.0.1.0/24`, `10.0.2.0/24`) và **2 Private Subnets** (`10.0.11.0/24`, `10.0.12.0/24`) kèm dải IPv6 `/64`
 - **Internet Gateway (IGW)** phục vụ lưu lượng hai chiều IPv4/IPv6 cho Public Subnets
 - **Egress-Only Internet Gateway (EIGW)** phục vụ lưu lượng đi ra (outbound-only) IPv6 cho Private Subnets
-- **Dual-Stack Application Load Balancer (ALB)** và **EC2 instances** (`t3.micro`, `LabInstanceProfile`)
-- **Route 53 Private Hosted Zone** với bản ghi `AAAA` (IPv6) và `A` (IPv4)
+- **Dual-Stack Application Load Balancer (ALB)**, **IPv6 Target Group** và **EC2 instances** (`t3.micro`, `LabInstanceProfile`, bật `EnablePrimaryIpv6`)
+- **Route 53 Private Hosted Zone** (`dualstack.internal`) với bản ghi `AAAA` (IPv6) và `A` (IPv4)
+- **Giám sát & Bảo mật:** Thu hẹp SSH trên `Bastion-SG` về `/32`, bật **VPC Flow Logs** đẩy về **Amazon S3** (khắc phục giới hạn `Access error` của `LabRole` với CloudWatch Logs), **CloudWatch Alarm** & **CloudWatch Dashboard**
 
 ## Cấu trúc thư mục toàn bộ đồ án (4 tuần)
 ```text
@@ -26,34 +27,49 @@ aws-dualstack-ipv6-vpc/
 ├── docs/
 │   ├── week1_services_and_ipv6_comparison.md
 │   ├── weekly_report_week1.md
-│   ├── weekly_report_week2.md          (tuần 2)
-│   ├── weekly_report_week3.md          (tuần 3)
-│   ├── weekly_report_week4.md          (tuần 4)
-│   └── final_report.md                 (tuần 4)
+│   ├── weekly_report_week2.md
+│   ├── weekly_report_week3.md
+│   ├── weekly_report_week4.md
+│   └── final_report.md
 ├── iac/
-│   ├── .gitkeep
-│   └── dualstack-vpc.yaml              (tuần 3 - CloudFormation)
+│   └── dualstack-vpc.yaml
 ├── scripts/
-│   ├── .gitkeep
-│   └── ipv6_connectivity_tests.sh      (tuần 2-4)
+│   └── ipv6_connectivity_tests.sh
 └── evidence/
     ├── week1/
-    │   ├── vpc-resource-map.jpg
-    │   ├── subnets-dualstack.png
-    │   ├── eigw-created.png
-    │   └── iam-labrole.jpg
-    ├── week2/                          (tuần 2 - EC2, ALB, Route 53 AAAA)
-    ├── week3/                          (tuần 3 - CloudWatch, IaC stack)
-    └── week4/                          (tuần 4 - Final tests, Cost report)
+    ├── week2/
+    ├── week3/
+    └── week4/
 ```
 
-| Thư mục | Mục đích |
-|---|---|
-| `diagrams/` | Sơ đồ kiến trúc hệ thống Dual-Stack IPv4/IPv6 VPC (file Draw.io và ảnh PNG). |
-| `docs/` | Tài liệu nghiên cứu dịch vụ AWS, so sánh IPv4/IPv6, báo cáo tuần và báo cáo cuối kỳ. |
-| `iac/` | Tệp cấu hình Infrastructure as Code (CloudFormation template). |
-| `scripts/` | Script kiểm thử kết nối IPv4/IPv6 (`curl -6`, `dig AAAA`, `ping6`). |
-| `evidence/` | Ảnh chụp màn hình AWS Console/CLI (Account ID, Region, thời gian) theo từng tuần. |
+## Hướng dẫn triển khai lại (Deploy) bằng CloudFormation
+Toàn bộ hạ tầng đồ án có thể dựng lại tự động trên AWS Learner Lab (`us-east-1` hoặc `us-west-2`) bằng tệp [iac/dualstack-vpc.yaml](iac/dualstack-vpc.yaml):
+
+1. Mở **AWS Academy Learner Lab → Start Lab → AWS Console** (chọn Region `us-east-1`).
+2. Vào **CloudFormation → Create stack → With new resources (standard)**.
+3. Chọn **Upload a template file** và tải lên tệp `iac/dualstack-vpc.yaml`.
+4. Nhập **Stack name** (ví dụ `DualStack-VPC-Stack`) và kiểm tra các tham số:
+   - `ProjectName`: `DualStack-IPv6-VPC`
+   - `OwnerId`: `24110270`
+   - `InstanceType`: `t3.micro`
+   - `KeyName`: `vockey`
+   - `InstanceProfileName`: `LabInstanceProfile`
+   - `AllowedSshCidr`: `<IP_của_bạn>/32`
+5. Bấm **Next → Submit** và đợi trạng thái chuyển sang `CREATE_COMPLETE` (~3–5 phút).
+6. Chạy kiểm thử kết nối bằng [scripts/ipv6_connectivity_tests.sh](scripts/ipv6_connectivity_tests.sh) từ EC2 trong VPC (qua SSM Session Manager).
+
+## Hướng dẫn dọn dẹp tài nguyên (Clean up)
+Sau mỗi phiên thực hành hoặc khi kết thúc đồ án, thực hiện dọn dẹp theo thứ tự để tránh phát sinh chi phí giờ:
+
+1. **Nếu triển khai bằng CloudFormation:**
+   - Vào **S3 → `FlowLogsS3Bucket`** (xem tên bucket ở tab `Outputs` của stack) → bấm **Empty** để làm rỗng bucket.
+   - Vào **CloudFormation** → chọn stack `DualStack-VPC-Stack` → bấm **Delete**.
+2. **Nếu triển khai thủ công trên Console:**
+   - **EC2 Instances:** Chọn các máy EC2 → **Instance state → Terminate instance**.
+   - **ALB & Target Group:** Xóa `DualStack-ALB` trước, sau đó xóa `DualStack-Web-TG`.
+   - **VPC Flow Logs & S3:** Xóa Flow Log trong `DualStack-VPC`, sau đó **Empty → Delete** S3 bucket `dualstack-vpc-flowlogs-24110270`.
+   - **Route 53:** Xóa các bản ghi `A`/`AAAA` trong `dualstack.internal`, rồi xóa Hosted Zone.
+   - **VPC (tùy chọn):** Xóa EIGW, detach và xóa IGW, xóa 4 Subnets, Security Groups và `DualStack-VPC`.
 
 ## Ràng buộc môi trường AWS Learner Lab
 - **Region:** Chỉ sử dụng `us-east-1` hoặc `us-west-2`.
@@ -62,4 +78,4 @@ aws-dualstack-ipv6-vpc/
 - **Tag bắt buộc:** `Project=DualStack-IPv6-VPC`, `Owner=24110270`.
 
 ## Khai báo sử dụng AI
-Trợ lý AI được sử dụng để tham khảo tài liệu hỗ trợ IPv6 trên AWS và rà soát thông số cấu hình trên AWS Console. Toàn bộ tài nguyên AWS đều được triển khai và kiểm thử trực tiếp trên AWS Academy Learner Lab.
+Trợ lý AI được sử dụng để tham khảo tài liệu hỗ trợ IPv6 trên AWS, gợi ý khung CloudFormation/script kiểm thử và rà soát thông số báo cáo. Toàn bộ tài nguyên AWS đều được triển khai và kiểm thử trực tiếp trên AWS Academy Learner Lab.
