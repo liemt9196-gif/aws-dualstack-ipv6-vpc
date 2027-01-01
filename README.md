@@ -77,5 +77,12 @@ Sau mỗi phiên thực hành hoặc khi kết thúc đồ án, thực hiện d�
 - **EC2 & EBS:** Chỉ dùng `nano` đến `large` (`t3.micro`), EBS tối đa 100 GB (`gp2`/`gp3`).
 - **Tag bắt buộc:** `Project=DualStack-IPv6-VPC`, `Owner=24110270`.
 
+## Liên kết Google Drive (Báo cáo cuối kỳ, Video Demo & Gói nộp `P699_24110270`)
+- **Thư mục gói nộp đầy đủ (`P699_24110270`):** https://drive.google.com/drive/folders/1qWmesmhPkwJ3y_0tln9aNLr-qxtFmwxW
+- **Báo cáo tổng kết cuối kỳ (PDF, 30 trang):** https://drive.google.com/file/d/1_QheIzk4D2OI3Isi2aymgq02CCCEclKJ/view
+- **Báo cáo tổng kết cuối kỳ (DOCX):** https://drive.google.com/file/d/11zQCOXlfmIrve3lmE3mfa0IWbp9581St/view
+- **Video Demo live trên AWS (`06:44`, `14.1 MB`):** https://drive.google.com/file/d/1TyW7ahwJF-BUvgQl8cpGy0_iWye1ieA9/view
+- **Gói nén cuối kỳ (`P699_24110270.zip`, `27.99 MB`):** https://drive.google.com/file/d/1At8NzWhKlRphYFL8oknoNe124F_HTE1r/view
+
 ## Khai báo sử dụng AI
 Trợ lý AI được sử dụng để tham khảo tài liệu hỗ trợ IPv6 trên AWS, gợi ý khung CloudFormation/script kiểm thử và rà soát thông số báo cáo. Toàn bộ tài nguyên AWS đều được triển khai và kiểm thử trực tiếp trên AWS Academy Learner Lab.

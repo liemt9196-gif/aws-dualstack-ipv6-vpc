@@ -10,9 +10,13 @@
 |---|---|---|
 | Đoàn Thanh Liêm | 24110270 | Kiểm thử tổng thể hệ thống, cập nhật README (Deploy/Clean up), quay Video Demo ≤ 10 phút, đối chiếu chi phí (`$12.5/$50`), dọn dẹp sạch tài nguyên AWS, hoàn thiện Báo cáo tổng kết cuối kỳ (kèm Appendix A/B) và Báo cáo Tuần 4 |
 
-## 1. LINK GITHUB VÀ DANH SÁCH COMMIT TÁCH THEO HẠNG MỤC
+## 1. LINK GITHUB, GOOGLE DRIVE VÀ DANH SÁCH COMMIT TÁCH THEO HẠNG MỤC
 - Repository: https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc
-- Báo cáo tổng kết cuối kỳ: [docs/final_report.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/final_report.md)
+- Báo cáo tổng kết cuối kỳ (Markdown): [docs/final_report.md](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/blob/main/docs/final_report.md)
+- **Google Drive – Thư mục gói nộp (`P699_24110270`):** https://drive.google.com/drive/folders/1qWmesmhPkwJ3y_0tln9aNLr-qxtFmwxW
+- **Google Drive – Báo cáo tổng kết cuối kỳ (PDF):** https://drive.google.com/file/d/1_QheIzk4D2OI3Isi2aymgq02CCCEclKJ/view
+- **Google Drive – Video Demo live (`06:44`):** https://drive.google.com/file/d/1TyW7ahwJF-BUvgQl8cpGy0_iWye1ieA9/view
+- **Google Drive – Gói nén `P699_24110270.zip`:** https://drive.google.com/file/d/1At8NzWhKlRphYFL8oknoNe124F_HTE1r/view
 - Các commit Tuần 4 (tách riêng theo từng hạng mục):
   1. **Hạng mục 1 (README Deploy/Clean up & Kiểm thử tổng thể cuối đợt):** [Commit `fde1c61`](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commit/fde1c61)
   2. **Hạng mục 2 (Báo cáo chi phí & Dọn dẹp tài nguyên AWS):** [Commit `557a63c`](https://github.com/liemt9196-gif/aws-dualstack-ipv6-vpc/commit/557a63c)
